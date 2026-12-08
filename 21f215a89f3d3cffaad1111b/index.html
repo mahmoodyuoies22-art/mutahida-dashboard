@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المتحدة — متابعة مواقع المهام</title>
+<meta name="description" content="لوحة متابعة مواقع المهام: الأرصدة، المهام المتاحة، واللي تحت المراجعة.">
+<meta name="color-scheme" content="light">
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --panel:#fffdf8;
+    --ink:#1b1a17;
+    --muted:#726c62;
+    --line:#e0d9cd;
+    --accent:#0d6b4f;
+    --accent-soft:#e2efe8;
+    --amber:#8f5312;
+    --amber-soft:#f6ebd9;
+    --red:#96382a;
+    --red-soft:#f7e5e0;
+    --grey-soft:#ece8df;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:30px 20px 56px}
+
+  header.top{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:16px;border-bottom:2px solid var(--ink);
+  }
+  h1{font-size:29px;line-height:1.05;margin:0;font-weight:700}
+  .sub{margin:7px 0 0;color:var(--muted);font-size:13.5px}
+  .stamp{text-align:left;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .stamp b{display:block;color:var(--ink);font-size:14px;font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
+  .stamp i{display:block;font-style:normal;margin-top:1px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:22px 0 26px;border:1px solid var(--line);background:var(--panel)}
+  .stat{padding:14px 16px;border-left:1px solid var(--line)}
+  .stat:first-child{border-left:0}
+  .stat .k{display:block;font-size:12.5px;color:var(--muted)}
+  .stat .v{display:block;font-size:23px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .stat .v small{font-size:14px;font-weight:600;color:var(--muted);margin-inline-start:6px}
+
+  .board{background:var(--panel);border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse}
+  th{
+    font-size:12.5px;font-weight:600;color:var(--muted);text-align:right;
+    padding:13px 12px 11px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fbf8f1}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .none{color:#a49d92}
+  .no-min{font-size:12.5px;color:var(--muted)}
+  .site .name{font-weight:600;font-size:15.5px}
+  .site .note{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;max-width:40ch}
+  .sub-line{display:block;color:var(--muted);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+  td .v{display:inline-flex;flex-direction:column;align-items:flex-start}
+
+  .bar{width:74px;height:5px;background:var(--grey-soft);border-radius:3px;overflow:hidden;margin-top:6px}
+  .bar span{display:block;height:100%;background:var(--accent)}
+  .gap{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .pill.ok{background:var(--accent-soft);color:var(--accent)}
+  .pill.setup{background:var(--amber-soft);color:var(--amber)}
+  .pill.hub{background:#e6edf1;color:#3c5566}
+  .pill.paused{background:var(--amber-soft);color:var(--amber)}
+  .pill.blocked{background:var(--red-soft);color:var(--red)}
+  .pill.unknown{background:var(--grey-soft);color:var(--muted)}
+
+  .done{margin-top:24px;background:var(--panel);border:1px solid var(--line)}
+  .done-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .done-head h2{margin:0;font-size:17px;font-weight:700}
+  .done-hint{font-weight:400;color:var(--muted);font-size:12.5px}
+  .done-block + .done-block{border-top:1px solid var(--line)}
+  .done-sub{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 16px;background:#fbf8f1;border-bottom:1px solid var(--line)}
+  .done-sub h3{margin:0;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.2px}
+  .done-row .tagline{font-weight:400;color:var(--muted);font-size:12.5px;margin-inline-start:8px}
+  .done-total{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}
+  .done-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .done-row:last-child{border-bottom:0}
+  .done-row .site{font-weight:600}
+  .done-row .cnt{font-weight:400;color:var(--muted);margin-inline-start:8px;font-size:13px}
+  .done-row .amt{font-weight:600}
+  .done-items{margin:0;padding:0 16px 10px;list-style:none;font-size:12.5px;color:var(--muted)}
+  .done-items li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}
+  .done-empty{padding:14px 16px;color:var(--muted);font-size:13px}
+  .waiting{padding:10px 16px;border-top:1px solid var(--line);background:#fbf8f1;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+  footer{margin-top:18px;color:var(--muted);font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer .tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px;font-size:11.5px;color:#8d867a}
+  .err{border:1px solid var(--red-soft);background:var(--red-soft);color:var(--red);padding:12px 14px;font-size:13.5px;margin-bottom:16px}
+
+  @media (max-width:820px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat:nth-child(2){border-left:0}
+    .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
+  }
+  @media (max-width:1100px){
+    td.site .note{display:none}
+  }
+  @media (max-width:860px){
+    .wrap{padding:22px 14px 44px}
+    header.top{flex-direction:column;align-items:flex-start;gap:10px}
+    .stamp{text-align:right}
+    .board{background:transparent;border:0}
+    table,tbody,tr,td{display:block;width:100%}
+    thead{display:none}
+    tr{background:var(--panel);border:1px solid var(--line);margin-bottom:12px;padding:4px 14px}
+    td{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+    tr td:last-child{border-bottom:0}
+    td::before{content:attr(data-label);color:var(--muted);font-size:12.5px;flex:0 0 auto}
+    td.site{display:block;padding:12px 0 10px}
+    td.site::before{display:none}
+    td.site .note{display:block;max-width:none}
+    td .v{align-items:flex-end;text-align:left}
+    td.dist{display:block}
+    td.dist::before{display:block;margin-bottom:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>المتحدة</h1>
+      <p class="sub">متابعة مواقع المهام: الأرصدة، الشغل اللي ماشي، واللي مستني مراجعة.</p>
+    </div>
+    <div class="stamp">
+      <span>آخر تحديث للبيانات</span>
+      <b id="stamp-time">—</b>
+      <i id="stamp-rel"></i>
+    </div>
+  </header>
+
+  <section class="stats" id="stats">
+    <div class="stat"><span class="k">إجمالي الرصيد (روبل)</span><span class="v" id="sum-rub">—</span></div>
+    <div class="stat"><span class="k">المعتمد من 6 ديسمبر (روبل)</span><span class="v" id="sum-week">—</span></div>
+    <div class="stat"><span class="k">تحت المراجعة (روبل)</span><span class="v" id="sum-review">—</span></div>
+    <div class="stat"><span class="k">مواقع متابَعة</span><span class="v" id="sum-sites">—</span></div>
+  </section>
+
+  <section class="board">
+    <div id="error" class="err" hidden>مش قادر أحمّل ملف البيانات. بحاول تاني كل دقيقة.</div>
+    <table>
+      <thead>
+        <tr>
+          <th>الموقع</th>
+          <th>شغل متاح بقواعده</th>
+          <th>مُرسل النهاردة</th>
+          <th>معتمد النهاردة</th>
+          <th>الرصيد</th>
+          <th>أقل سحب</th>
+          <th>لحد السحب</th>
+          <th>الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section class="done">
+    <div class="done-head">
+      <h2>النهاردة</h2>
+      <span class="done-hint">المعتمد والمستني منفصلين، ومش بيتجمعوا</span>
+    </div>
+    <div class="done-block">
+      <div class="done-sub">
+        <h3>معتمد ودخل الرصيد</h3>
+        <div class="done-total" id="approved-total">—</div>
+      </div>
+      <div id="approved-rows"></div>
+    </div>
+    <div class="done-block">
+      <div class="done-sub">
+        <h3>مُرسل ولسه مستني الاعتماد</h3>
+        <div class="done-total" id="pending-total">—</div>
+      </div>
+      <div id="pending-rows"></div>
+    </div>
+    <div class="waiting" id="waiting" hidden></div>
+  </section>
+
+  <footer>
+    <span>الشرطة (—) معناها إن الرقم مش معروف، مش صفر. «شغل متاح بقواعده» = مهام هو يقدر يعملها فعلاً دلوقتي، مش اللي عدّى فلتر الموقع. «معتمد» = فلوس دخلت الرصيد فعلاً، و«مُرسل» = شغل اترفع ولسه مستني، والاتنين مش بيتجمعوا في رقم واحد. «المعتمد من 6 ديسمبر» = الفلوس اللي اتعمدت من بداية الأسبوع، مش إجماليات المواقع نفسها. الأرقام من آخر فحص لكل موقع، والصفحة بتسحبها لوحدها كل دقيقة.</span>
+    <span class="tag">MUTAHIDA · SITES</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var CUR = { RUB: '₽', USD: '$', EUR: '€', TON: 'TON', USDT: 'USDT' };
+  var STATUS = {
+    ok: 'شغال',
+    paused: 'موقوف',
+    blocked: 'مش متاح',
+    setup: 'بيتجهّز',
+    hub: 'مركز السحب',
+    unknown: 'مش معروف'
+  };
+  var two = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  var whole = new Intl.NumberFormat('en-US');
+
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function money(v, cur) { return isNum(v) ? two.format(v) + ' ' + (CUR[cur] || '') : '—'; }
+  function count(v) { return isNum(v) ? whole.format(v) : '—'; }
+
+  function tasksLabel(n) {
+    if (!isNum(n)) return 'مهام';
+    if (n === 1) return 'مهمة';
+    return 'مهام';
+  }
+
+  function clock(iso) {
+    var t = Date.parse(iso);
+    if (!t) return '—';
+    try {
+      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+        timeZone: 'Africa/Cairo',
+        hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short'
+      }).format(new Date(t));
+    } catch (e) { return new Date(t).toLocaleString(); }
+  }
+
+  function rel(iso) {
+    var t = Date.parse(iso);
+    if (!t) return '';
+    var s = Math.round((Date.now() - t) / 1000);
+    if (s < 0) s = 0;
+    if (s < 5) return 'دلوقتي';
+    if (s < 60) return 'قبل ' + s + ' ثانية';
+    var m = Math.round(s / 60);
+    if (m < 60) return 'قبل ' + m + ' دقيقة';
+    var h = Math.round(m / 60);
+    if (h < 24) return 'قبل ' + h + ' ساعة';
+    var d = Math.round(h / 24);
+    return 'قبل ' + d + ' يوم';
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function cell(label, cls) {
+    var td = el('td', cls || '');
+    td.setAttribute('data-label', label);
+    return td;
+  }
+
+  // One value block per cell so a label and its value stay two items on mobile.
+  function valCell(label, build) {
+    var td = cell(label, 'num');
+    var box = el('span', 'v');
+    build(box);
+    td.appendChild(box);
+    return td;
+  }
+
+  function buildRow(s) {
+    var tr = document.createElement('tr');
+
+    var site = cell('الموقع', 'site');
+    site.appendChild(el('span', 'name', s.name));
+    if (s.note) site.appendChild(el('span', 'note', s.note));
+    tr.appendChild(site);
+
+    tr.appendChild(valCell('شغل متاح بقواعده', function (b) {
+      b.appendChild(el('span', isNum(s.workable) ? '' : 'none', count(s.workable)));
+      if (s.workable_note) b.appendChild(el('span', 'sub-line', s.workable_note));
+      if (isNum(s.listed_total)) b.appendChild(el('span', 'sub-line', 'من ' + count(s.listed_total) + ' معروض'));
+    }));
+
+    tr.appendChild(valCell('مُرسل النهاردة', function (b) {
+      b.appendChild(el('span', isNum(s.submitted_today) ? '' : 'none', count(s.submitted_today)));
+      if (isNum(s.submitted_today_value)) b.appendChild(el('span', 'sub-line', money(s.submitted_today_value, s.currency)));
+    }));
+
+    tr.appendChild(valCell('معتمد النهاردة', function (b) {
+      b.appendChild(el('span', isNum(s.credited_today) ? '' : 'none', money(s.credited_today, s.currency)));
+      if (isNum(s.week_credited)) b.appendChild(el('span', 'sub-line', 'الأسبوع ' + money(s.week_credited, s.currency)));
+    }));
+
+    tr.appendChild(valCell('الرصيد', function (b) {
+      b.appendChild(el('span', isNum(s.balance) ? '' : 'none', money(s.balance, s.currency)));
+      if (isNum(s.review) && s.review > 0) b.appendChild(el('span', 'sub-line', 'تحت المراجعة ' + money(s.review, s.currency)));
+    }));
+
+    tr.appendChild(valCell('أقل سحب', function (b) {
+      if (s.min_withdraw === 0) { b.appendChild(el('span', 'no-min', 'بدون حد')); return; }
+      b.appendChild(el('span', isNum(s.min_withdraw) ? '' : 'none', money(s.min_withdraw, s.currency)));
+    }));
+
+    var dist = cell('لحد السحب', 'dist');
+    if (isNum(s.min_withdraw) && isNum(s.balance)) {
+      var gap = s.min_withdraw - s.balance;
+      var pct = s.min_withdraw > 0 ? Math.min(100, Math.max(0, (s.balance / s.min_withdraw) * 100)) : 100;
+      var g = el('span', 'gap', gap <= 0 ? 'واصل للحد' : 'بعيد ' + money(gap, s.currency));
+      dist.appendChild(g);
+      var bar = el('div', 'bar');
+      var fill = el('span');
+      fill.style.width = pct.toFixed(1) + '%';
+      bar.appendChild(fill);
+      dist.appendChild(bar);
+    } else {
+      dist.appendChild(el('span', 'none', '—'));
+    }
+    tr.appendChild(dist);
+
+    var st = cell('الحالة');
+    var key = STATUS[s.status] ? s.status : 'unknown';
+    st.appendChild(el('span', 'pill ' + key, STATUS[key]));
+    tr.appendChild(st);
+
+    return tr;
+  }
+
+  function totals(sites) {
+    var rub = 0, review = 0, week = 0, rubKnown = false, reviewKnown = false, weekKnown = false;
+    sites.forEach(function (s) {
+      if (isNum(s.balance) && s.currency === 'RUB') { rub += s.balance; rubKnown = true; }
+      if (isNum(s.review) && s.currency === 'RUB') { review += s.review; reviewKnown = true; }
+      if (isNum(s.week_recorded) && s.currency === 'RUB') { week += s.week_recorded; weekKnown = true; }
+    });
+    document.getElementById('sum-rub').innerHTML = (rubKnown ? two.format(rub) : '—') + '<small>₽</small>';
+    document.getElementById('sum-week').innerHTML = weekKnown ? two.format(week) + '<small>₽</small>' : '—';
+    document.getElementById('sum-review').innerHTML = (reviewKnown ? two.format(review) : '—') + '<small>₽</small>';
+    document.getElementById('sum-sites').textContent = String(sites.length);
+  }
+
+  function renderDay(sites) {
+    var approvedRows = document.getElementById('approved-rows');
+    var pendingRows = document.getElementById('pending-rows');
+    var waiting = document.getElementById('waiting');
+    approvedRows.innerHTML = '';
+    pendingRows.innerHTML = '';
+    waiting.textContent = '';
+    waiting.hidden = true;
+
+    var apVal = 0, apKnown = false, apShown = 0;
+    var peVal = 0, peCnt = 0, peKnown = false, peCntKnown = false, peShown = 0;
+    var waitParts = [];
+
+    function row(s, note, amount) {
+      var r = el('div', 'done-row');
+      var name = el('span', 'site', s.name);
+      if (note) name.appendChild(el('span', 'tagline', '\u00A0' + note));
+      r.appendChild(name);
+      r.appendChild(el('span', 'amt', amount));
+      return r;
+    }
+
+    sites.forEach(function (s) {
+      var a = s.approved_today;
+      if (a && isNum(a.value)) {
+        apShown++;
+        if (s.currency === 'RUB') { apVal += a.value; apKnown = true; }
+        approvedRows.appendChild(row(s, a.note, money(a.value, s.currency)));
+      }
+      var p = s.pending_today;
+      if (p && (isNum(p.value) || isNum(p.count))) {
+        peShown++;
+        if (isNum(p.count)) { peCnt += p.count; peCntKnown = true; }
+        if (isNum(p.value) && s.currency === 'RUB') { peVal += p.value; peKnown = true; }
+        pendingRows.appendChild(row(s, p.note, isNum(p.value) ? money(p.value, s.currency) : '—'));
+      }
+      if (s.waiting && (isNum(s.waiting.count) || isNum(s.waiting.value))) {
+        var bits = [];
+        if (isNum(s.waiting.count)) bits.push(count(s.waiting.count) + ' تقرير');
+        if (isNum(s.waiting.value)) bits.push(money(s.waiting.value, s.currency));
+        waitParts.push(s.name + ': ' + bits.join(' · '));
+      }
+    });
+
+    if (!apShown) approvedRows.appendChild(el('div', 'done-empty', 'مفيش حاجة اتعمدت النهاردة.'));
+    if (!peShown) pendingRows.appendChild(el('div', 'done-empty', 'مفيش شغل من النهاردة مستني اعتماد.'));
+
+    document.getElementById('approved-total').textContent = apKnown ? two.format(apVal) + ' ₽' : '—';
+    var pparts = [];
+    if (peCntKnown) pparts.push(count(peCnt) + ' ' + tasksLabel(peCnt));
+    if (peKnown) pparts.push(two.format(peVal) + ' ₽');
+    document.getElementById('pending-total').textContent = pparts.length ? pparts.join(' · ') : '—';
+
+    if (waitParts.length) {
+      waiting.hidden = false;
+      waiting.textContent = 'كل اللي مستني مراجعة على المواقع، مش محسوب في أي رقم فوق: ' + waitParts.join(' · ');
+    }
+  }
+
+  function render(data) {
+    var sites = Array.isArray(data.sites) ? data.sites : [];
+    var body = document.getElementById('rows');
+    body.innerHTML = '';
+    sites.forEach(function (s) { body.appendChild(buildRow(s)); });
+    totals(sites);
+    renderDay(sites);
+    var st = document.getElementById('stamp-time');
+    st.textContent = clock(data.updated_at);
+    st.setAttribute('data-iso', data.updated_at || '');
+    document.getElementById('stamp-rel').textContent = rel(data.updated_at);
+    document.getElementById('error').hidden = true;
+  }
+
+  var DATA_FILE = 'd-695bcec9.json';
+  var KEY = null;
+
+  function b64u(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function keyFromHash() {
+    var m = /[#&]k=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+    return m ? b64u(m[1]) : null;
+  }
+
+  function fail(msg) {
+    var box = document.getElementById('error');
+    box.textContent = msg;
+    box.hidden = false;
+  }
+
+  function load() {
+    if (!KEY) { fail('الرابط ناقص. افتح الرابط الكامل اللي اتبعتلك.'); return; }
+    fetch(DATA_FILE + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (box) {
+        return crypto.subtle.importKey('raw', KEY, { name: 'AES-GCM' }, false, ['decrypt'])
+          .then(function (k) {
+            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u(box.iv) }, k, b64u(box.ct));
+          })
+          .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+      })
+      .then(render)
+      .catch(function () { fail('مش قادر أحمّل ملف البيانات. بحاول تاني كل دقيقة.'); });
+  }
+
+  KEY = keyFromHash();
+  setInterval(load, 60000);
+  load();
+  setInterval(function () {
+    var st = document.getElementById('stamp-time');
+    var iso = st && st.getAttribute('data-iso');
+    if (iso) document.getElementById('stamp-rel').textContent = rel(iso);
+  }, 5000);
+})();
+</script>
+</body>
+</html>
