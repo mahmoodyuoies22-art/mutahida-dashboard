@@ -82,6 +82,7 @@
   .done{margin-top:24px;background:var(--panel);border:1px solid var(--line)}
   .done-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
   .done-head h2{margin:0;font-size:17px;font-weight:700}
+  .stat-sub{display:block;font-size:11.5px;font-weight:400;color:var(--muted);margin-top:3px}
   .done-hint{font-weight:400;color:var(--muted);font-size:12.5px}
   .done-block + .done-block{border-top:1px solid var(--line)}
   .done-sub{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 16px;background:#fbf8f1;border-bottom:1px solid var(--line)}
@@ -146,7 +147,7 @@
 
   <section class="stats" id="stats">
     <div class="stat"><span class="k">إجمالي الرصيد (روبل)</span><span class="v" id="sum-rub">—</span></div>
-    <div class="stat"><span class="k">المعتمد من 6 ديسمبر (روبل)</span><span class="v" id="sum-week">—</span></div>
+    <div class="stat"><span class="k">معتمد النهاردة (روبل)</span><span class="v" id="sum-week">—</span></div>
     <div class="stat"><span class="k">تحت المراجعة (روبل)</span><span class="v" id="sum-review">—</span></div>
     <div class="stat"><span class="k">مواقع متابَعة</span><span class="v" id="sum-sites">—</span></div>
   </section>
@@ -193,7 +194,7 @@
   </section>
 
   <footer>
-    <span>الشرطة (—) معناها إن الرقم مش معروف، مش صفر. «شغل متاح بقواعده» = مهام هو يقدر يعملها فعلاً دلوقتي، مش اللي عدّى فلتر الموقع. «معتمد» = فلوس دخلت الرصيد فعلاً، و«مُرسل» = شغل اترفع ولسه مستني، والاتنين مش بيتجمعوا في رقم واحد. «المعتمد من 6 ديسمبر» = الفلوس اللي اتعمدت من بداية الأسبوع، مش إجماليات المواقع نفسها. الأرقام من آخر فحص لكل موقع، والصفحة بتسحبها لوحدها كل دقيقة.</span>
+    <span>الشرطة (—) معناها إن الرقم مش معروف، مش صفر. «شغل متاح بقواعده» = مهام هو يقدر يعملها فعلاً دلوقتي، مش اللي عدّى فلتر الموقع. «معتمد» = فلوس دخلت الرصيد فعلاً، و«مُرسل» = شغل اترفع ولسه مستني، والاتنين مش بيتجمعوا في رقم واحد. «معتمد النهاردة» = فلوس دخلت الرصيد النهاردة بس. «تحت المراجعة» رقم تراكمي لكل الأيام، ومكتوب تحته اللي منها قبل النهاردة. الأرقام من آخر فحص لكل موقع، والصفحة بتسحبها لوحدها كل دقيقة.</span>
     <span class="tag">MUTAHIDA · SITES</span>
   </footer>
 </div>
@@ -329,15 +330,17 @@
   }
 
   function totals(sites) {
-    var rub = 0, review = 0, week = 0, rubKnown = false, reviewKnown = false, weekKnown = false;
+    var rub = 0, review = 0, week = 0, pre = 0, rubKnown = false, reviewKnown = false, weekKnown = false, preKnown = false;
     sites.forEach(function (s) {
       if (isNum(s.balance) && s.currency === 'RUB') { rub += s.balance; rubKnown = true; }
       if (isNum(s.review) && s.currency === 'RUB') { review += s.review; reviewKnown = true; }
-      if (isNum(s.week_recorded) && s.currency === 'RUB') { week += s.week_recorded; weekKnown = true; }
+      if (isNum(s.credited_today) && s.currency === 'RUB') { week += s.credited_today; weekKnown = true; }
+      if (isNum(s.review_pre_today) && s.currency === 'RUB') { pre += s.review_pre_today; preKnown = true; }
     });
     document.getElementById('sum-rub').innerHTML = (rubKnown ? two.format(rub) : '—') + '<small>₽</small>';
     document.getElementById('sum-week').innerHTML = weekKnown ? two.format(week) + '<small>₽</small>' : '—';
-    document.getElementById('sum-review').innerHTML = (reviewKnown ? two.format(review) : '—') + '<small>₽</small>';
+    document.getElementById('sum-review').innerHTML = (reviewKnown ? two.format(review) : '—') + '<small>₽</small>' +
+      (preKnown ? '<em class="stat-sub">منها ' + two.format(pre) + ' ₽ قبل النهاردة</em>' : '');
     document.getElementById('sum-sites').textContent = String(sites.length);
   }
 
@@ -381,7 +384,7 @@
         var bits = [];
         if (isNum(s.waiting.count)) bits.push(count(s.waiting.count) + ' تقرير');
         if (isNum(s.waiting.value)) bits.push(money(s.waiting.value, s.currency));
-        waitParts.push(s.name + ': ' + bits.join(' · '));
+        waitParts.push(s.name + ': ' + bits.join(' · ') + (s.waiting.note ? ' (' + s.waiting.note + ')' : ''));
       }
     });
 
